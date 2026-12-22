@@ -1,0 +1,14 @@
+# @package _global_
+# Ablation: Single-pass 4-stage decomposed generation (Answer-Aware, with proof, T=1).
+
+defaults:
+  - /_base
+  - _self_
+
+experiment:
+  name: ablation-decompose-wp-${llm.formalizer.abbreviation}
+
+runtime:
+  statement_correction_loop:
+    enabled: false
+    max_rounds: 0

@@ -1,0 +1,20 @@
+# @package _global_
+# Ablation: 4-stage decomposed drafting + compiler-only syntax loop (Answer-Agnostic, T=5).
+
+defaults:
+  - /sage_wop
+  - override /prompts@agents.statement_corrector.prompts: correct_syntax_v4
+  - _self_
+
+experiment:
+  name: ablation-decompose-syntax-wop-${llm.formalizer.abbreviation}
+
+runtime:
+  statement_correction_loop:
+    enabled: true
+    max_rounds: 5
+    include_semantic_review: false
+    input_correction_in_corrector: false
+    rater_correction_verify:
+      enabled: true
+      accept: false

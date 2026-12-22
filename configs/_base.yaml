@@ -1,0 +1,65 @@
+# @package _global_
+# Shared base defaults inherited by all SAGE formalization presets.
+
+defaults:
+  - /llm@llm.formalizer: q36_27b
+  - /llm@llm.rater: q36_27b
+  - /llm@llm.judge: q36_27b
+  - /agents@agents.proof_distiller: proof_distiller
+  - /agents@agents.statement_preprocessor: statement_preprocessor
+  - /agents@agents.statement_formalizer: statement_formalizer
+  - /agents@agents.statement_formatter: statement_formatter
+  - /agents@agents.statement_verifier: statement_verifier
+  - /agents@agents.rater_correction_verifier: rater_correction_verifier
+  - /agents@agents.statement_rater: statement_rater
+  - /agents@agents.statement_corrector: statement_corrector
+  - /agents@agents.judge_goedel: judge_goedel
+  - /agents@agents.check_witness: check_witness
+  - /prompts@agents.proof_distiller.prompts: distil_wp_v1
+  - /prompts@agents.statement_preprocessor.prompts: preprocess_wp_v1
+  - /prompts@agents.statement_formalizer.prompts: formalize_wp_v2
+  - /prompts@agents.statement_formatter.prompts: format_v16
+  - /prompts@agents.statement_rater.prompts: rater_v16_sage
+  - /prompts@agents.statement_corrector.prompts: correct_v5
+  - /prompts@agents.judge_goedel.prompts: judge_goedel
+  - /prompts@agents.check_witness.prompts: check_witness_v2
+  - /fragments/ratings_condition
+  - /fragments/hydra_clean
+  - /dataset: omni_math_300
+  - _self_
+
+experiment:
+  name: sage-${llm.formalizer.abbreviation}
+  folder: null
+  seed: 42
+
+output_folder: null
+
+runtime:
+  num_attempts: 1
+  num_workers: 4
+  num_processes: 1
+  priority: 0
+  problem_first: true
+  resume: false
+  resume_dir: null
+  skip_failed: false
+  overwrite: false
+  count_placeholders: true
+  check_witness: false
+  output:
+    slim: false
+  judge:
+    enabled: false
+    num_queries: 4
+  statement_correction_loop:
+    enabled: true
+    max_rounds: 5
+    min_rounds: 0
+    include_semantic_review: true
+    input_correction_in_corrector: true
+    corrector_history_limit: 1
+    ratings_gate: ${ratings_gate}
+    rater_correction_verify:
+      enabled: true
+      accept: true

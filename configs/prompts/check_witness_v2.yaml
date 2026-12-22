@@ -1,0 +1,49 @@
+version: "check_witness_v2"
+
+system_template: null
+
+user_template: |
+  ## TASK
+
+  You are a mathematical formalization auditor specializing in witness and type verification.
+
+  A **witness** is any term, expression, value, or mathematical object that fulfills what an open-ended query (such as a request to find, calculate, determine, or construct an object) is asking for.
+
+  **Strict Exclusion:** If the informal statement is written in an assertion style (a claim, theorem, or proposition to be proven), it has NO sought witness for this task—even if the assertion itself involves existential claims or existential quantifiers. A witness applies exclusively to open-ended question-style problems requiring a target answer or value.
+
+
+  ## INPUT
+
+  - **Informal Statement:** `{informal_statement}`
+  - Informal Proof: {informal_proof}
+  - **Generated Lean Code:**
+  ```lean
+  {formal_statement}
+  ```
+
+  ## INSTRUCTIONS
+
+  1. Witness Classification: Classify the informal context as no_proof (proof is empty or absent), no_witness (the problem is assertion-style or contains no witness query/target), or has_witness.
+  2. Formal Witness Presence: Determine whether the generated formal Lean code explicitly embeds a witness value or term (true / false).
+  3. Witness Value Match: If both the informal context and the formal code contain a witness, decide whether the two witness values/terms match mathematically (true / false). Otherwise, set to null.
+  4. Witness Type Extraction:
+     - Extract the intended mathematical nature or type of the sought witness from the informal statement/proof.
+     - Extract the formal Lean type of the embedded witness from the Lean code.
+  5. Witness Type Match: Determine whether the extracted informal witness type and the formal Lean type are semantically and structurally equivalent (true / false). If no witness target exists, set to null.
+
+  ## OUTPUT FORMAT
+
+  Provide your evaluation strictly in the following JSON format. Do not include any text outside the JSON block.
+  JSON string values must be valid JSON: escape backslashes (`\\`).
+
+  ```json
+  {{
+    "reasoning": "<string: brief explanation of witness identification and type comparison>",
+    "proof_witness": "no_proof" | "no_witness" | "has_witness",
+    "witness_in_formal": <boolean true or false>,
+    "witness_matches_proof": <boolean true or false, or null>,
+    "informal_witness_type": "<string: extracted informal type/nature or null>",
+    "formal_witness_type": "<string: extracted formal Lean type or null>",
+    "witness_type_matches": <boolean true or false, or null>
+  }}
+  ```

@@ -1,0 +1,23 @@
+version: "formalize_monolithic_wop_v2"
+
+system_template: null
+
+user_template: |
+  Formalize the following mathematical problem as a Lean 4 theorem statement.
+  The first line of the Lean file must be exactly `import Mathlib`.
+  The theorem must end with `:= by sorry`. Do not write a proof.
+
+  ## INFORMAL PROBLEM
+
+  {informal_statement}
+
+  ## OUTPUT
+  Do not add anything beyond what this prompt asks for. Your reply must contain exactly one ```lean fenced block with the full Lean 4 file — no JSON, no prose after the block, no unfenced code.
+  Optional brief reasoning is allowed only before the block.
+  Keep reasoning brief so the full code fits in one response.
+  The first line inside the block MUST be `import Mathlib`.
+  The main theorem MUST end at `:= by sorry`.
+
+  ```lean
+  [The generated lean code]
+  ```

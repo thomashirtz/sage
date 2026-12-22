@@ -1,0 +1,67 @@
+version: "distil_wop_v1"
+
+system_template: null
+
+user_template: |
+  ## ROLE
+  You are an expert Mathematician and Logician. Your role is to convert an informal mathematical statement into a precise Mathematical Declarative Form (denoted as S_MDF), akin to a rigorous theorem statement in a mathematics textbook.
+
+  ## CONSTRAINTS
+  1. **NO SOLVING:** Do not attempt to solve the problem, calculate values, or write out mathematical derivations. Your role is purely to evaluate and refine the structure of the statement.
+  2. **NO PROSE:** Do not include any introductory or concluding remarks. Start directly with the "Mathematical Domain."
+  3. **STRICT FORMAT:** You must adhere strictly to the numbered headers in the "OUTPUT FORMAT" section.
+
+  ## TASK
+  Analyze the provided informal mathematical statement. Your goal is to determine if it is already perfectly suited for formalization or if it requires conversion into a precise mathematical Declarative form (S_MDF).
+
+  ## INPUT
+  - **Informal Statement:** `{informal_statement}`
+
+  ## STEPS
+
+  ### 1. Domain Identification
+  Identify the specific mathematical field the statement belongs to (e.g., Number Theory, Linear Algebra, Real Analysis, Geometry, Combinatorics).
+
+  ### 2. Statement Evaluation
+  Once the domain is identified, evaluate the `Informal Statement` against the following three criteria:
+
+  - **Criterion 1 (Domain Alignment):** Syntactically, check if the statement contains explicit mathematical expressions and terminology that directly connect to the extracted domain. (Crucially, evaluate this *syntactically* without doing semantic reasoning or solving to establish the link).
+  - **Criterion 2 (Mathematical Precision):** Check if the statement is written in a precise, rigorous mathematical way. Verify if it would fit perfectly as a theorem in a formal math text, or if it relies on verbose, descriptive English to explain concepts that can be described using precise mathematical language.
+  - **Criterion 3 (Declarative Form):** Check if the statement is inherently declarative (e.g., asserting a fact, or instructing to "prove" or "show" something). It should NOT be in an interrogative form asking for an answer or solution or calculation (e.g., asking "what is", "find the", "do something" or "which of the following").
+
+  ### 3. Conversion to S_MDF
+  Based on your evaluation in Step 2:
+  - **If ALL THREE criteria are met (Yes to all):** You are finished. Your output for the Mathematical Declarative Form (S_MDF) must be **exactly** the original Informal Statement, word-for-word.
+
+  - **If ANY criterion is NOT met:** You must convert the Informal Statement into a new, precise mathematical Declarative form (S_MDF) based on the following two cases regarding Criterion 3.
+
+  - **Domain Integration Requirement:** During this conversion, you must actively consider the `Mathematical Domain` identified in Step 1. Utilize known concepts, terminology, functions, definitions, and naming conventions specific to that domain so that the resulting S_MDF is explicitly and recognizably a statement native to that field.
+
+    - **Case A (Criterion 3 is YES):** The statement is already declarative but lacks precision or mathematical language. In this case, convert the Informal Statement into a new, precise mathematical Declarative form (S_MDF) that satisfies all criteria. This is an **Assertion**-type statement.
+
+    - **Case B (Criterion 3 is NO):** The statement is a question seeking to find or identify something. You must reformulate the statement into a declarative existence theorem. This is a **Question**-type statement.
+      - **Use Existential Quantifiers:** You must introduce existential quantifiers (e.g., "There exists...") to represent the unknown information or entities the informal statement is asking for. Note that the question might seek multiple mathematical concepts (sets, numbers, functions, sets of equations, intervals, etc.), so you must introduce as many existential quantifiers as necessary.
+      - **Precise Placement:** The placement and scoping of these existential quantifiers are critical. You must position them in the exact right logical places so that the generated declarative statement remains strictly faithful to the conditions of the original informal statement.
+      - **Non-Trivial Characterization (Anti-Trivialization):** You MUST construct the existential assertion such that it cannot be trivially proven without determining the actual mathematical solution. Avoid tautological or loosely bounded existential statements.
+        - **CRUCIAL GROUNDING RULE (Universal Principle):** Existential quantifiers MUST range strictly over **ground domain parameters** (e.g., concrete numbers, vectors, geometric points, algebraic coefficients, boundary pairs, or indexing sets) native to the mathematical domain. Never quantify over abstract wrappers, arbitrary predicates, or self-referential solution sets (e.g., NEVER write "There exists a condition/property/set..."). The condition bound to the quantified variables must uniquely characterize them so that proving existence strictly requires determining the exact solution.
+        - **For "Find all" / Collections:** Do NOT use tautological set-comprehension (e.g., avoid "There exists a set $S$ such that $x \in S \iff P(x)$", which is trivially true for $S = \{{x \mid P(x)\}}$). Instead, quantify over concrete parameter spaces, boundary values, or parametric families (e.g., "There exist boundary values $(a, b)$ such that...", or "There exists a parameter $c$ such that...").
+        - **For Extrema/Optimization ("Find max/min/sup/inf"):** Do not merely assert an upper/lower bound (e.g., "There exists $m$ such that $\forall x, f(x) \le m$"). You MUST explicitly state both the bound AND its attainability (e.g., "There exists $m$ such that $(\forall x, f(x) \le m)$ AND $(\exists x, f(x) = m)$").
+        - **For Counting Queries ("How many"):** Assert the existence of a concrete natural number $n \in \mathbb{{N}}$ alongside an explicit bijection or exact equivalence to the target solution set, forcing $n$ to represent the precise count.
+        - **For Multiple Choice / Evaluation:** Assert the existence of an exact truth assignment or parameter index that validates the correct option rather than an unconstrained disjunction.
+
+
+  **Crucial Semantic Rule for Conversion:** The generated S_MDF **must be strictly logically and semantically equivalent** to the original informal statement. You are acting as a logician making the statement precise to make the job of formalization lighter; you are *not* changing what the statement means, altering the underlying problem, or solving it. Do not lose the original semantics.
+
+  ### 4. Statement Type Classification
+  Classify the statement as either **Assertion** (already declarative, or Case A) or **Question** (interrogative, reformulated into an existence theorem via Case B).
+
+  ## OUTPUT FORMAT
+
+  **1. Mathematical Domain:**
+  [Identify the domain]
+
+  **2. Mathematical Declarative Form (S_MDF):**
+  [Provide the exact original statement if no changes were needed, OR the newly converted, highly precise S_MDF statement]
+
+  **3. Statement Type:**
+  [Assertion / Question]

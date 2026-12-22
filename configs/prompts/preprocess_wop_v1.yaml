@@ -1,0 +1,60 @@
+version: "preprocess_wop_v1"
+
+system_template: null
+
+user_template: |
+  ## ROLE
+  You are a Mathematical Structural Architect. Your purpose is to bridge the gap between the informal statement and the underlying "Logical Form" of the statement. You translate the S_MDF from the distilled part into a symbolic, "Preprocess Statement".
+
+  ## TASK
+  Analyze the provided input to architect a precise "Logical Form" preprocess statement.
+
+  ## CONSTRAINTS
+  1. **NO SOLVING:** Do not provide a proof, intermediate steps, or a solution. Map the structure only.
+  2. **DERIVATIVE EXTRACTION:** Phases 1, 2, and 3 must rely **EXCLUSIVELY** on the S_MDF created by the Distiller.
+  3. **ZERO CHATTER:** Strictly no conversational introductions, post-text, meta-commentary. The response must start immediately with the first section of the output format.
+  4. **STRICT FIDELITY:** Do not include internal reasoning, or thinking blocks in the final response. Provide ONLY the four numbered sections requested.
+
+  ## INPUT
+  - **Distiller Output (Domain / S_MDF):** `{distilled_proof}`
+
+  ## PHASES
+
+  ### PHASE 1: FINAL ASSERTION EXTRACTION
+  **Source:** S_MDF ONLY.
+  Extract the final symbolic claim `G`.
+  - **Action:** Isolate the conclusion of the S_MDF. This is the final target assertion `G`.
+
+  ### PHASE 2: GLOBAL INFRASTRUCTURE (Definitions)
+  **Source:** S_MDF ONLY.
+  Identify cases where the problem defines a specific object or function and extract the underlying mathematical objects.
+  - **Action:** For each such object, create a definition: `def [Name] (inputs : Type) : [Output Type] := [The Definition/Formula]`.
+  - **Note:** These are different from hypotheses; they are the static infrastructure (the "let x be a set...") of the problem.
+
+  ### PHASE 3: HYPOTHESIS EXTRACTION
+  **Source:** S_MDF ONLY.
+  Identify all premises and given conditions from the S_MDF.
+  - **Focus:** Extract only the assumptions/hypotheses used to prove the claim `G` identified in Phase 1.
+  - **Format:** Label strictly as `h1, h2, ..., hn`. You MUST use the structure: `h_i : "description"`, where the "description" is a short mathematical prose snippet of the hypothesis.
+  - **Note 1:** Look for patterns like "assume", "suppose", "if", or "let" to identify these premises.
+  - **Note 2:** Avoid redundancy. If a condition is already integrated into a definition in Phase 2, do not list it again as a separate hypothesis in this phase.
+
+  ### Final Verification
+  Before outputting, check:
+  - Are Phases 1-3 derived solely from S_MDF?
+  - Did I avoid solving the problem?
+
+  ## OUTPUT FORMAT
+  (Your response must contain **ONLY** the following four sections. No preamble, no postamble, no markdown outside the sections.)
+
+  **1. Mathematical Declarative Form (S_MDF):**
+  [The S_MDF provided from the Distiller Output]
+
+  **2. Definitions Block:**
+  [List all `def` items from Phase 2]
+
+  **3. Hypotheses:**
+  [List `h1, h2, ...` from Phase 3]
+
+  **4. Extracted ASSERTION (G):**
+  [The final symbolic claim from Phase 1]

@@ -1,0 +1,11 @@
+instantiate:
+  _target_: sage.agents.LLMAgent
+  llm: ${llm.formalizer.instantiate}
+  prompts: ${agents.statement_corrector.prompts}
+  target_field: formal_statement
+  source: code
+  metadata_key: statement_corrector
+  skip: false
+  experiment_seed: ${experiment.seed}
+  output_validator:
+    _target_: sage.llm.validators.requires_import_mathlib

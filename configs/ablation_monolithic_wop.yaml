@@ -1,0 +1,10 @@
+# @package _global_
+# Ablation: Single-pass monolithic formalization (Answer-Agnostic, without proof, T=1).
+
+defaults:
+  - /ablation_monolithic_wp
+  - override /prompts@agents.statement_formalizer.prompts: formalize_monolithic_wop_v2
+  - _self_
+
+experiment:
+  name: ablation-monolithic-wop-${llm.formalizer.abbreviation}

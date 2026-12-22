@@ -1,0 +1,11 @@
+instantiate:
+  _target_: sage.agents.LLMAgent
+  llm: ${llm.formalizer.instantiate}
+  prompts: ${agents.statement_preprocessor.prompts}
+  target_field: preprocessed_statement
+  source: content
+  metadata_key: statement_preprocessor
+  skip: false
+  experiment_seed: ${experiment.seed}
+  output_validator:
+    _target_: sage.llm.validators.requires_nonempty_content

@@ -1,0 +1,21 @@
+# @package _global_
+# Post-hoc witness leakage audit (`check_witness_v2`).
+
+defaults:
+  - /llm@llm.rater: q36_27b
+  - /agents@agents.check_witness: check_witness
+  - /prompts@agents.check_witness.prompts: check_witness_v2
+  - /fragments/hydra_clean
+  - _self_
+
+experiment:
+  seed: 42
+
+runtime:
+  priority: 0
+
+eval:
+  mode: witness
+  run_dir: ???
+  limit: 0
+  num_workers: 4

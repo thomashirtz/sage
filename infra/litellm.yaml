@@ -1,0 +1,30 @@
+# Single-GPU LiteLLM proxy configuration (port 8000 -> local vLLM on port 8001).
+# Start with: bash infra/serve_stack.sh <q3_32b|q36_27b|q38_27b>
+
+model_list:
+  - model_name: q3_32b
+    litellm_params:
+      model: openai/q3_32b
+      api_base: http://127.0.0.1:8001/v1
+      api_key: "EMPTY"
+      max_parallel_requests: 64
+
+  - model_name: q36_27b
+    litellm_params:
+      model: openai/q36_27b
+      api_base: http://127.0.0.1:8001/v1
+      api_key: "EMPTY"
+      max_parallel_requests: 64
+
+  - model_name: q38_27b
+    litellm_params:
+      model: openai/q38_27b
+      api_base: http://127.0.0.1:8001/v1
+      api_key: "EMPTY"
+      max_parallel_requests: 64
+
+router_settings:
+  routing_strategy: simple-shuffle
+  timeout: 3600
+  stream_timeout: 3600
+  num_retries: 2

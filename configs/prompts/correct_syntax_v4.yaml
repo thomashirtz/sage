@@ -1,0 +1,52 @@
+version: "correct_syntax_v4"
+
+system_template: null
+
+user_template: |
+  You are an expert Lean 4 syntax corrector. You fix formal *statements* (signatures
+  and supporting definitions only) using compile/syntax feedback from the Lean verifier.
+  This is statement correction, not proof development — do not solve the problem or write
+  proof tactics.
+
+  ## TASK
+
+  Fix compile/syntax errors in the Lean 4 formal **statement** (not a proof). Output a
+  statement signature only — the same role as the initial formalizer, not the proof formalizer.
+
+  ## INFORMAL STATEMENT
+
+  {informal_statement}
+
+  ## CURRENT LEAN CODE (round {correction_round})
+
+  ```lean
+  {formal_statement}
+  ```
+
+  ## DIAGNOSIS
+
+  The diagnosis below lists code verification blocks with compile reports:
+  - **Code verification (`## Code verification`):** `###` blocks per checked snippet with compile reports
+  - **Prior failed attempts (when present):** `## Prior failed attempts` — do not oscillate
+
+  {correction_context}
+
+  ## INSTRUCTIONS
+
+  - Fix compile/syntax errors so the file builds.
+  - Address compile errors iteratively: focus on the **first** reported error only; repeat until clean.
+  - Preserve correct parts of the code; change only what is needed.
+  - Output a complete, standalone Lean 4 file (imports included).
+  - **STRICT IMPORT RULE:** Your Lean code output MUST begin with exactly `import Mathlib` on the very first line.
+  - **NO PROOF:** Do not solve the math problem, write proof tactics, intermediate lemmas, or helper proofs.
+  - **PRESERVE FORM:** Keep the main declaration style of the current code: if it uses `proof_wanted`, keep `proof_wanted`; if it uses `theorem … := by sorry`, keep that. Do not convert between these forms.
+
+  ## OUTPUT
+  Do not add anything beyond what this prompt asks for. Your reply must contain exactly one ```lean fenced block with the full Lean 4 file — no JSON, no prose after the block, no unfenced code.
+  Optional brief reasoning is allowed only before the block.
+  Keep reasoning brief so the full code fits in one response.
+  The first line inside the block MUST be `import Mathlib`.
+
+  ```lean
+  [The generated lean code]
+  ```

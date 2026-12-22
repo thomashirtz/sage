@@ -1,0 +1,9 @@
+# ProofNetVerif (N=3752): informal-formal pairs with gold correctness labels (`verif_correct`).
+_target_: sage.datasets.MathProblemDataset
+file_path: data/proofnet_verif.json
+statement_key: statement
+proof_key: proof
+formal_key: formal_statement
+name_key: name
+offset: 0
+limit: null

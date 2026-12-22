@@ -1,0 +1,9 @@
+# Generic dataset template — override `dataset.file_path` (and keys if needed) on CLI.
+_target_: sage.datasets.MathProblemDataset
+file_path: ???
+statement_key: statement
+proof_key: proof
+formal_key: null
+name_key: name
+offset: 0
+limit: null

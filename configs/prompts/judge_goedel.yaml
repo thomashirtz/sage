@@ -1,0 +1,134 @@
+version: "judge_goedel"
+
+system_template: null
+
+user_template: |
+  You will receive a math problem consisting of its natural language statement along with its formal statement in LEAN 4.
+  Please evaluate whether the formal LEAN statement appropriately translates the natural language statement based on the following criteria:
+  1. Key Elements: The problem's essential components are correctly represented in LEAN code.
+  2. Mathematical Accuracy: The translation preserves the accuracy of the mathematical content.
+  3. Structural Fidelity: The translation aligns closely with the original problem, maintaining its structure and purpose.
+  4. Comprehensiveness: All assumptions, conditions, and goals present in the natural language statement are included in the LEAN translation.
+
+  ---
+  The following are example problems labeled for the reasonability of their translation.
+
+  # Example 1:
+
+  ## Original natural language statement of the problem:
+
+  For the graph of a certain quadratic y = ax 2 + bx + c, the vertex of the parabola is (2, 10), and one of the x-intercepts is (1, 0). What is the x-coordinate of the other x-intercept?
+
+  ## Translated formal statement:
+  ```lean
+  theorem quadratic_other_intercept
+  (f : R → R)
+  (a b c : R)
+  (h_quad : ∀ x, f x = a * x^2 + b * x + c)
+  (h_vertex : f 2 = 10 ∧ ∀ x, f x ≤ f 2) -- vertex at (2,10)
+  (h_intercept1 : f 1 = 0) : -- x-intercept at (1,0)
+  f 3 = 0 := by -- other x-intercept at (3,0)
+  ```
+
+  ## Output:
+  ```json
+  {{
+    "thought": "The Lean translation accurately captures the vertex, axis of symmetry, and x-intercepts of the quadratic function.",
+    "judgement": "Appropriate"
+  }}
+  ```
+
+  # Example 2:
+
+  ## Original natural language statement of the problem:
+
+  Draw a tangent line from the point (4, 3) to the circle (x − 2) 2 + (y − 1) 2 = 1 . What is the equation of the line that passes through the two tangent points?
+
+  ## Translated formal statement:
+  ```lean
+  theorem tangent_line_equation (x y : R) :
+  let P : R × R := (4, 3) -- Point P
+  let C : R × R := (2, 1) -- Center of first circle
+  let r : R := 1 -- Radius of first circle
+  let on_first_circle := (x - 2)^2 + (y - 1)^2 = 1
+  let on_second_circle := (x - 3)^2 + (y - 2)^2 = 2
+  on_first_circle ∧ on_second_circle
+  → 2*x + 2*y - 7 = 0 := by
+  ```
+
+  ## Output:
+  ```json
+  {{
+    "thought": "The translation shifts the problem from deriving the tangent line to verifying a given line equation.",
+    "judgement": "Inappropriate"
+  }}
+  ```
+
+  # Example 3:
+
+  ## Original natural language statement of the problem:
+
+  If a, b, c, d > 0 and abcd = 1 , prove that
+
+  1/(a+b+c+1) + 1/(b+c+d+1) + 1/(c+d+a+1) + 1/(d+a+b+1) ≤ 1/(a+3) + 1/(b+3) + 1/(c+3) + 1/(d+3)
+
+  ## Translated formal statement:
+  ```lean4
+  theorem lean_workbook_49553 (a b c d : R) (habc : a * b * c * d = 1) :
+  (1 / (a + b + c + 1) + 1 / (b + c + d + 1) + 1 / (c + d + a + 1) +
+  1 / (d + a + b + 1)) ≤ (1 / (a + 3) + 1 / (b + 3) + 1 / (c + 3) + 1
+  / (d + 3)) := by sorry
+  ```
+
+  ## Output:
+  ```json
+  {{
+    "thought": "The condition a, b, c, d > 0 is ignored in the formal statement.",
+    "judgement": "Inappropriate"
+  }}
+  ```
+
+  # Example 4:
+
+  ## Original natural language statement of the problem:
+
+  If a = b = c = 2 so P cyc (a− 1) 2 a2+2 = 1 2 . We'll prove that 1 2 is the answer.
+
+  ## Translated formal statement:
+  ```lean4
+  theorem lean_workbook_plus_1478 (a b c : R) (ha : a = 2) (hb : b = 2)
+  (hc : c = 2) : (a - 1) ^ 2 / (a ^ 2 + 2) + (b - 1) ^ 2 / (b ^ 2 +
+  2) + (c - 1) ^ 2 / (c ^ 2 + 2) = 1 / 2 := by sorry
+  ```
+
+  ## Output:
+  ```json
+  {{
+    "thought": "The translation accurately captures the assumptions and the goal in the natural language statement.",
+    "judgement": "Appropriate"
+  }}
+  ```
+
+  # Output format
+  Reason in your thinking. Then provide your evaluation strictly in the following JSON format.
+  Do not include any text outside the JSON block.
+  Keep `thought` to 1–2 short sentences with no formulas — `judgement` is what matters.
+  JSON string values must be valid JSON: escape backslashes (`\\`), and do not use raw LaTeX in `thought` — use plain text or Unicode (e.g. ≤, ∈, Σ).
+
+  ```json
+  {{
+    "thought": "<1-2 sentences, no formulas>",
+    "judgement": "Appropriate" | "Inappropriate"
+  }}
+  ```
+
+  ---
+
+  ## Original natural language statement of the problem:
+
+  {original_informal_statement}
+
+  ## Translated formal statement:
+  ```lean4
+  {formal_statement}
+  ```

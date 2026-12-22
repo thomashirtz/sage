@@ -1,0 +1,8 @@
+# Omni-MATH 300-problem evaluation split (Goedel-Prover-V2 benchmark).
+_target_: sage.datasets.MathProblemDataset
+file_path: data/omni_math_300.json
+statement_key: statement
+proof_key: proof
+name_key: name
+offset: 0
+limit: null

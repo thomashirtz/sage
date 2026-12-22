@@ -1,0 +1,9 @@
+# IMO-Formalized (N=223): historical IMO problems (1959-2024) with human Lean 4 formalizations.
+_target_: sage.datasets.MathProblemDataset
+file_path: data/imo_formalized.json
+statement_key: statement
+proof_key: proof
+formal_key: formal_statement
+name_key: name
+offset: 0
+limit: null

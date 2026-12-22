@@ -1,0 +1,9 @@
+instantiate:
+  _target_: sage.agents.LeanVerifier
+  project_path: ${oc.env:SAGE_VERIFY_DIR,null}
+  lake_cmd: lake
+  timeout: 180
+  save_raw_log: false
+  require_declaration: true
+  target_field: formal_statement
+  trace_key: statement_verifier

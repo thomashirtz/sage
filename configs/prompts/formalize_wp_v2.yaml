@@ -1,0 +1,65 @@
+version: "formalize_wp_v2"
+
+system_template: null
+
+user_template: |
+  ## TASK
+  Formalize the Preprocess Statement into a Lean 4 code. You must bridge the gap between the output of the preprocess part and a compilable Lean declaration header, not a proof.
+
+  ## CONSTRAINTS
+  1. **NO SOLVING:** Do not attempt to solve the math problem, provide an informal proof, calculate values, or write any proof tactics.
+  2. **SIGNATURE ONLY:** Your output for the lean statement must be a single signature. Do not provide any proof body, intermediate lemmas, or "helper" proofs. The code block must end strictly at `:= by sorry`.
+  3. **STRICT ADHERENCE:** Follow the **STEPS** and **Syntactical Rules** exactly.
+
+  ## INPUT
+  - **Preprocess Statement:** `{preprocessed_statement}`
+  - **Distiller Output (Status/IG):** `{distilled_proof}`
+  - **Informal Statement:** `{informal_statement}`
+
+  ## STEPS
+
+  ### Global Domain Alignment Rule (Mandatory for All Phases)
+  - **Domain Fidelity:** You must respect the core mathematical concepts and the designated `Mathematical Domain` identified within the **Distiller Output (`distilled_proof`)**.
+  - **Anti-Trivialization Guard:** This is critical for descriptive problems where the mathematical framework could easily be wrongfully trivialized, oversimplified, misinterpreted, or simply placeholdered with `sorry` during formalization.
+  - **Targeted Mathlib Integration:** Throughout every single phase of formalization (both definitions and theorem signatures), actively utilize known concepts, terminology, functions, definitions, and naming conventions from Mathlib that are specific to that identified domain within the **Distiller Output (`distilled_proof`)**. The resulting Lean 4 code must read as a native statement of that specific field.
+  - **Mathematical Generalization Principle:** Always utilize the most general, reusable mathematical formulation of concepts, even if the specific preprocessed problem inputs allow for simplified formulas or short-cut reductions. The formalization must remain mathematically deep and natural rather than locally simplified.
+    - **Specific Naming Exception:** If you determine it is mathematically superior or necessary to model a narrow, specialized case of that concept rather than its fully generalized form, you *must* explicitly reflect this restricted scope within its identifier name. Never use a broad, generic name for a definition that has been reduced to a specific sub-case.
+
+  ### 1. Definitions Phase
+  - Review the **"Definitions Block"** in the Preprocess Statement.
+  - **Structural Requirement:** Each individual item listed in the Preprocess Definitions Block must correspond to a separate, distinct, and well-typed Lean 4 `def` in the Lean file (labeled internally as **Ldef1, Ldef2, etc.**).
+  - **Semantic Fidelity:** The logic within each `def` body is critical. You must ensure the formalization is non-trivial and semantically matches the mathematical intent of the specific item you are translating from the Preprocess Statement.
+  - **Mathlib Integration:** When writing the body of these `def` declarations, you MUST use Mathlib terms or equivalent concepts where they exist to ensure the code is idiomatic and compilable.
+  - **Structural Modeling Hint:** For complex definitions or some custom mathematical concepts, favor using Lean 4 `structure` mechanisms to bundle objects, assumptions, and properties together naturally rather than relying on heavy dependent types or multi-argument functions.
+
+  ### 2. Lean Statement Phase
+  - Review the **"Hypotheses"** list and **"Extracted ASSERTION (G)"** from the Preprocess Statement.
+  - **Action:** Construct the Lean statement signature by **aggregating all provided variables and hypotheses** into the following template:
+    `theorem [name] (h1 : [translated_description_1]) (h2 : [translated_description_2]) ... (hn : [translated_description_n]) : [G] := by sorry`
+  - **Requirement:** Each `[translated_description_i]` must be formalized according to the **Critical Semantical Rules** below.
+  - **Constraint:** Your output must terminate exactly at `by sorry`. Do not generate any text, tactics, or blocks following the `sorry` keyword.
+
+  ### Critical Semantical Rules for Filling the Template
+  - **Hypothesis Translation:** Each `[translated_description_i]` must be a valid Lean 4 translation of the "description" found in the h_i entry of the Preprocess Statement.
+  - **Logic Guard:** Do not delete a hypothesis because the description is in English. The goal is to translate that description into the formal result.
+  - **Mathlib Priority:** Search for the mathematical concept within the **description** in Mathlib. You **MUST** use the standard Mathlib term or its equivalent if it exists.
+  - **Custom Fallback:** If the **description** has no Mathlib equivalent, you must create a separate `def` *before* the Lean statement using the syntax: `def [prop_name] ([args]) : Prop := [definition]`.
+  - **Referencing Rule:** In the theorem signature, reference these fallback definitions by name: `(h_i : [prop_name] [args])`.
+  - **Avoid Dependent Types:** Avoid using dependent types as much as possible for complex definitions. Instead, utilize alternative Lean 4 features such as `structure`, `class`, or typeclasses to bundle objects and properties naturally.
+  - **Domain-Specific Mathlib Matching:** When searching for Mathlib equivalents for descriptions, prioritize specialized structures and definitions belonging to the identified `Mathematical Domain` rather than falling back on generic or overly simplified types.
+
+  ### Syntactical Rules
+  1. **THE NAMING RULE:** Use concise (2-4 words) snake_case names for the lean statement.
+  2. **NO TACTIC BLOCKS:** Aside from the keyword `sorry`, no Lean tactics are permitted.
+  3. **THE STATUS COMMENT RULE:** Check the "Status" attribute within the **Distiller Output (`distilled_proof`)**. If the status is Non-empty, you must insert a single-line Lean comment (`-- ...`) directly before the final theorem declaration stating exactly this: "The informal solution was used/necessary to formalize this problem, but does not trivialize the formalization." If the status is empty, do not add this comment.
+
+  ## OUTPUT
+  Do not add anything beyond what this prompt asks for. Your reply must contain exactly one ```lean fenced block with the full Lean 4 file — no JSON, no prose after the block, no unfenced code.
+  Optional brief reasoning is allowed only before the block.
+  Keep reasoning brief so the full code fits in one response.
+  The first line inside the block MUST be `import Mathlib`.
+  The main theorem MUST end at `:= by sorry`.
+
+  ```lean
+  [The generated lean code]
+  ```

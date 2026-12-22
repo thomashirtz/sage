@@ -1,0 +1,9 @@
+# ConsistencyCheck (N=859): informal-formal pairs with gold faithfulness labels (`human_check`).
+_target_: sage.datasets.MathProblemDataset
+file_path: data/consistency_check.json
+statement_key: statement
+proof_key: proof
+formal_key: formal_statement
+name_key: name
+offset: 0
+limit: null

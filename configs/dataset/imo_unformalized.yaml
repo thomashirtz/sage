@@ -1,0 +1,8 @@
+# IMO-Unformalized (N=175): historical IMO frontier without community Lean 4 formalizations.
+_target_: sage.datasets.MathProblemDataset
+file_path: data/imo_unformalized.json
+statement_key: statement
+proof_key: proof
+name_key: name
+offset: 0
+limit: null

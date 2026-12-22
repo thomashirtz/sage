@@ -1,0 +1,11 @@
+instantiate:
+  _target_: sage.agents.JudgeAgent
+  llm: ${llm.judge.instantiate}
+  prompts: ${agents.judge_goedel.prompts}
+  num_queries: ${runtime.judge.num_queries}
+  metadata_key: judge_goedel
+  skip: false
+  experiment_seed: ${experiment.seed}
+  output_validator:
+    _target_: sage.llm.validators.requires_json_keys
+    keys: [thought, judgement]

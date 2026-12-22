@@ -1,0 +1,53 @@
+version: "format_v16"
+
+system_template: null
+
+user_template: |
+  ## TASK
+  Merge all Lean definitions and the Lean statement into a single, valid, and compilable Lean 4 file. You are the final quality controller; your goal is to ensure the code is syntactically perfect and adheres to Mathlib and Lean standards.
+
+  ## CONSTRAINTS
+  1. **STRICT: NO CHATTER:** Remove all natural language explanations, "Step 1" headers, or "Here is the code" filler. Output ONLY the Lean code block. Do not provide any conversational introductions or conclusions. (Lean `--` comments already attached to a declaration are code, not chatter: keep them.)
+  2. **STRICT FORMAT:** Return the final, compilable Lean 4 code inside exactly one markdown block.
+  3. **NO SOLVING:** Do not provide proof tactics or attempt to prove the statement. The main claim must remain an open obligation.
+  4. **PRESERVE FORM:** Keep the main declaration style of the input: if it uses `proof_wanted`, keep `proof_wanted`; if it uses `theorem … := by sorry`, keep that. Do not convert between these forms.
+
+  ## INPUT
+  - "Formal statement" that we try to solve:
+  ```
+  {formal_statement}
+  ```
+
+  ## MANDATORY TEMPLATE
+  Your output MUST follow this exact structure:
+
+  ```
+  import Mathlib
+
+  [Optional: noncomputable section]
+
+  [Definitions Block: All Ldefs and custom properties]
+
+  [Optional: any `--` comment lines that were attached directly above the main claim]
+  [Main claim: either a `proof_wanted` signature OR a `theorem … := by sorry` — match the input form]
+  ```
+
+  ## GENERAL SANITIZATION & REPAIR STRATEGY
+  - **IMPORTS FIRST:** `import Mathlib` MUST be the first line. Delete all other `import` attempts from the draft. Nothing (not even `noncomputable section`) is allowed above them.
+  - **SELECTIVE NONCOMPUTABLE:** If the code uses `ℝ`, `Real`, or division on Reals, add `noncomputable section` immediately after the imports.
+  - **SYNTACTIC STANDARDIZATION:** Apply a general repair strategy to fix all lean syntax errors:
+    - **Notation Mapping:** Convert any non-standard or informal mathematical notation into valid Lean 4/Mathlib equivalents.
+    - **Keyword Validity:** Ensure all top-level declarations use valid Lean 4 keywords (e.g., `def` for definitions, `proof_wanted` or `theorem` for the main claim). Fix any misuse of local scoping keywords at the global level.
+    - **Type Consistency:** Resolve all type-mismatches and ensure all terms are well-typed according to Mathlib's library structure.
+  - **COMMENT PRESERVATION:** Preserve any existing Lean `--` comment lines that sit directly above a declaration (e.g. the "Question-type problem" note). Do not delete or reword them; keep them on their own lines immediately before the declaration they annotate.
+  - **Mathlib Existence Check:** Ensure all function calls and notations referring to Mathlib actually exist in the Mathlib library. If a referenced function or notation is incorrect or hallucinated, replace it with the exact, valid equivalent from Mathlib.
+
+  ## OUTPUT
+  Do not add anything beyond what this prompt asks for. Your reply must contain exactly one ```lean fenced block with the full Lean 4 file — no JSON, no prose after the block, no unfenced code.
+  Optional brief reasoning is allowed only before the block.
+  Keep reasoning brief so the full code fits in one response.
+  The first line inside the block MUST be `import Mathlib`.
+
+  ```lean
+  [The generated lean code]
+  ```

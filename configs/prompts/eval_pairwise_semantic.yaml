@@ -1,0 +1,45 @@
+version: "eval_pairwise_semantic"
+
+system_template: null
+
+user_template: |
+  You are an expert mathematician and Lean 4 reviewer.
+
+  ## INFORMAL PROBLEM
+  {informal_statement}
+
+  ## FORMALIZATION A
+  ```lean
+  {formalization_a}
+  ```
+
+  ## FORMALIZATION B
+  ```lean
+  {formalization_b}
+  ```
+
+  ## TASK
+  How much more semantically faithful is **A compared to B**?
+  Judge only the **relative gap** — not whether either side passes an absolute rubric.
+
+  Labels (A relative to B):
+  - **much_better** — A captures the informal problem substantially more accurately
+  - **better** — A is somewhat more faithful (quantifiers, hypotheses, conclusion, domain)
+  - **similar** — equivalent semantic fidelity
+  - **worse** — B is somewhat more faithful
+  - **much_worse** — B captures the informal problem substantially more accurately
+
+  Ignore proof quality, style, and compilability unless they affect semantic meaning.
+  Keep reasoning concise; the JSON answer is small.
+
+  ## OUTPUT FORMAT
+  Reason in your thinking. Then provide your evaluation strictly in the following JSON format.
+  Do not include any text outside the JSON block.
+  JSON string values must be valid JSON: escape backslashes (`\\`), and do not use raw LaTeX in `reason` — use plain text or Unicode.
+
+  ```json
+  {{
+    "preference": "much_better" | "better" | "similar" | "worse" | "much_worse",
+    "reason": "<1-2 sentences on the relative gap>"
+  }}
+  ```

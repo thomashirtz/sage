@@ -1,0 +1,12 @@
+# @package _global_
+# Statement-only (without-proof) SAGE pipeline: distil_wop + preprocess_wop + formalize_wop + dual-signal loop.
+
+defaults:
+  - /_base
+  - override /prompts@agents.proof_distiller.prompts: distil_wop_v1
+  - override /prompts@agents.statement_preprocessor.prompts: preprocess_wop_v1
+  - override /prompts@agents.statement_formalizer.prompts: formalize_wop_v2
+  - _self_
+
+experiment:
+  name: sage-wop-${llm.formalizer.abbreviation}

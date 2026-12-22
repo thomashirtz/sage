@@ -1,0 +1,10 @@
+# @package _global_
+# Paper reproduction preset: exact ICLR SAGE prompts (rater_v10, Qwen 3.6-27B, T=5).
+
+defaults:
+  - /_base
+  - override /prompts@agents.statement_rater.prompts: rater_v10
+  - _self_
+
+experiment:
+  name: sage-paper-${llm.formalizer.abbreviation}

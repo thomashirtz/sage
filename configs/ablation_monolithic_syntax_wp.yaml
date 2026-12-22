@@ -1,0 +1,20 @@
+# @package _global_
+# Ablation: Monolithic + compiler-only syntax correction loop (Answer-Aware, T=5).
+
+defaults:
+  - /ablation_monolithic_wp
+  - override /prompts@agents.statement_corrector.prompts: correct_syntax_v4
+  - _self_
+
+experiment:
+  name: ablation-monolithic-syntax-wp-${llm.formalizer.abbreviation}
+
+runtime:
+  statement_correction_loop:
+    enabled: true
+    max_rounds: 5
+    include_semantic_review: false
+    input_correction_in_corrector: false
+    rater_correction_verify:
+      enabled: true
+      accept: false

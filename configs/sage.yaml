@@ -1,0 +1,6 @@
+# @package _global_
+# Default SAGE pipeline (with-proof decomposition + latest rater_v16_sage + dual-signal correction).
+
+defaults:
+  - /_base
+  - _self_

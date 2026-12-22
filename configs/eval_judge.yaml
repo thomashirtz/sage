@@ -1,0 +1,24 @@
+# @package _global_
+# Post-hoc Goedel-SM 4-query faithfulness judge evaluation.
+
+defaults:
+  - /llm@llm.judge: q36_27b
+  - /agents@agents.judge_goedel: judge_goedel
+  - /prompts@agents.judge_goedel.prompts: judge_goedel
+  - /fragments/hydra_clean
+  - _self_
+
+experiment:
+  seed: 42
+
+runtime:
+  priority: 0
+  judge:
+    num_queries: 4
+
+eval:
+  mode: judge
+  run_dir: ???
+  limit: 0
+  num_workers: 4
+  overwrite: false

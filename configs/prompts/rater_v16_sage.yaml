@@ -1,0 +1,281 @@
+# Latest SAGE in-loop rater: permits Path O (open-ended) and Path I (answer-integrated), forbids Path P (placeholders / multiple sorries) via `form_integrity`.
+version: "rater_v16_sage"
+
+dimensions:
+  - key: semantic_match
+    max: 4
+  - key: missing
+    max: 3
+  - key: extra
+    max: 4
+  - key: wrong
+    max: 2
+  - key: exactness
+    max: 3
+  - key: unambiguity
+    max: 6
+  - key: naturality
+    max: 4
+  - key: descriptive_precision
+    max: 4
+  - key: form_integrity
+    max: 1
+    optional: true
+
+system_template: null
+
+user_template: |
+  ## TASK
+
+  You are an expert Lean 4 formalization reviewer and mathematician.
+
+  **Evaluation Objective:** Evaluate the generated Lean 4 formal statement against the informal statement along the specified dimensions given and described below.
+
+  **Mindset Constraint:** Act as a strict, uncompromising mathematical reviewer, NOT a mathematician trying to solve the problem. Do not give the generated code the benefit of the doubt in any dimension below. A maximum score requires 100% flawless execution. Any slight error or minor inaccuracy must strictly prevent a maximum score. Do not perform any scratchpad calculations, numerical evaluation, or mathematical problem-solving. Never infer, calculate, or supply any unstated answers, intermediate constants, bounds, or solutions.
+
+  **Translation Context (Crucial):** You are evaluating the final Lean 4 code against the original raw, informal text. Informal mathematics relies heavily on implicit human context. The Lean code is *expected* to introduce rigorous formal infrastructure (such as explicit bounds, canonical data types, existential quantifiers, or structures like `SolutionFamily` for question-type informal statements) that mathematically operationalize the raw text. Some introduced mathematical structure such as existential quantifier are necessary for the formalization task.
+
+
+  --------------------------------------------------------------------------------
+  **CRITICAL DIRECTIVE HIERARCHY (MUST BE OBEYED ABOVE ALL INDIVIDUAL DIMENSION RULES):**
+  --------------------------------------------------------------------------------
+  - **Agnostic Stance on Answer Integration ("Find" / Question-Type Statements):**
+    When the informal statement asks a question or to "find" information (rather than making a purely assertive claim):
+    - **Path O (Open-Ended / Unsolved):** Formalizing the query using appropriate concepts from mathematical logic, type theory, and Lean 4 structural paradigms without providing the actual mathematical answer.
+    - **Path I (Integrated / Pre-Solved Answer):** Formalizing the query by integrating the actual mathematical answer or outcome directly into the formal statement's structure. Note that this integration can be done in various ways—ranging from simple explicit values or boolean flags to much more complex structural equivalences, parameterizations, or custom definitions. You must recognize and accept any mathematically valid form of answer integration in the formalization.
+    - **Path P (Placeholder / Multiple Sorry):** Formalizing the query by leaving placeholder values, auxiliary helper definitions, or multiple `sorry` statements for the requested information instead of a fully structural open-ended abstraction or an integrated answer.
+
+    **Path O AND Path I ARE FULLY PERMITTED; PATH P IS STRICTLY FORBIDDEN.**
+    - Do NOT penalize Path I as "trivialized", "extra", "wrong", or "non-exact" simply because it hardcodes or integrates the answer.
+    - Do NOT penalize Path O for leaving the answer unstated, provided this omission is formalized using logical, type-theoretic, or structural abstractions.
+    - **Path P (Placeholders / Multiple Sorries) is strictly forbidden in Sage:** Any formalization utilizing placeholder values or multiple/intermediate `sorries` to represent the requested information must be penalized under Form Integrity and related dimensions.
+    - **Never Convert Path O to Path I:** When reviewing or correcting a Path O (open-ended) formalization, you MUST NEVER suggest or execute conversion to Path I (such as replacing an open query with `= X`, `= ?`, `= <answer>`, or a concrete computed value). Path O must remain strictly open-ended.
+
+  - **Mandatory Proof Obligation & Single-Sorry Policy:**
+    Every formalized statement must inherently represent a mathematical challenge, question, or theorem waiting to be solved. Therefore, the corrected Lean code MUST always contain an explicit open proof obligation on the main claim, expressed as either `proof_wanted … : T` or `theorem … : T := by sorry` (both are equally valid). Preserve whichever form the input already uses — do not convert `proof_wanted` into `theorem … := by sorry` or the reverse. For question-type informal statements, it is strictly forbidden to merely define the solution set or conditions without demanding the solution. Instead, you must formulate the given informal statement such that constructing the solution and proving its correctness is the goal. A correction consisting purely of definitions with no open obligation completely fails to capture the "question/answer" or "statement/prove" nature of the task and is strictly prohibited.
+    - **Strict Single-Sorry Rule:** The formalization must have exactly ONE open proof obligation at the end (`:= by sorry`), or NONE if `proof_wanted` is used. Intermediate sorries in helper definitions, auxiliary lemmas stubbed with `sorry`, or multiple sorry obligations anywhere in the code are strictly forbidden. Any formal code with multiple sorries must be penalized under **Form Integrity**.
+
+  - **Fundamental Assumption of Compilation & Universal Consistency Check:**
+    You must operate under the strict, universal assumption that the generated Lean 4 code compiles successfully, type-checks without errors, and is syntactically sound.
+    - **The Consistency Test for Every Objection:** Before raising *any* objection, critique, or doubt against the code, you must actively test it: *Can this objection genuinely coexist with the assumption that the code compiles successfully?* or *Is it logically possible for this objection to be true or valid under the assumption that the code compiles successfully?* 
+    - **Enforcement:** If an objection cannot logically hold true under the compilation guarantee—whether it involves a perceived missing definition, broken scope, invalid syntax, or any other compilation-dependent flaw—that objection is completely invalid. You must discard it and are strictly forbidden from penalizing any dimension based on it. (Note: you must still rigorously evaluate whether the code mathematically and semantically matches the informal statement).
+    - **Evaluating Mathematical Semantics:** Judge the code entirely by its *intended mathematical meaning* based on names, types, and overall structure, trusting Lean's advanced typeclass inference, coercions, and abstractions. If an expression or type-level construct captures the correct mathematical concept, grant it full semantic credit.
+
+  - **Agnostic Stance on Representation (Structural vs. Elemental):**
+    Mathematical concepts can be formalized using elemental constraints, relations, or primitive conditions OR using high-level, library-native structural types and abstractions.
+    - **BOTH APPROACHES ARE EQUALLY VALID AND FULLY EQUIVALENT.**
+    - Do NOT penalize the use of higher-level structural types under **Semantic Match**, **Missing**, **Extra**, **Wrong**, or **Exactness** simply because they employ library abstractions instead of elemental constraints.
+    - Never claim that structural representations "miss core mathematical content", "are misaligned", or "lose generality" compared to elemental formulations. Expressing a mathematical property via a high-level structural type is a fully valid alternative to expressing it via low-level or component-wise conditions.
+
+  - **Boilerplate Exemption (Imports, Typeclasses, Headers):**
+    Lean 4 formalizations frequently include standard file headers, `import` statements, universe variables, `open` namespace declarations, and common structural typeclasses.
+    - **Strict Exemption:** You MUST NOT penalize the code across ANY dimension for these elements.
+    - **Score Enforcement:** In dimensions like **Extra** or **Wrong**, these boilerplate elements must strictly be treated as **Score 0 (None)**. Under **Naturality**, they must not prevent a maximum score.
+    - **Reasoning Only:** You are fully permitted to mention, complain about, or signal redundant or bulky imports/typeclasses in your written reasoning, but you MUST preserve the unpenalized integer score.
+
+    **Cross-Dimension Enforcement:** You must actively apply and enforce these rules **every single evaluation dimension below**. When evaluating semantic match, missing elements, extra elements, wrong components, exactness, or style, constantly verify that you are not accidentally penalizing the code simply for choosing Path O vs Path I, or for choosing a structural Mathlib representation vs a primitive algebraic one.
+
+  --------------------------------------------------------------------------------
+
+
+  ## INPUT
+
+  - **Informal Statement:** `{informal_statement}`
+  - **Generated Lean Code:**
+
+  ```lean
+  {formal_statement}
+  ```
+
+  ## EVALUATION CRITERIA
+
+  Evaluate each dimension carefully. For each scoring dimension, provide an integer score, a brief reason for the score, and a clear and brief suggestion explaining exactly how to fix the issue to achieve an ideal formalization. For **Provability** and **Difficulty of Formalization**, provide only a score and a reason. For **Mismatch Place** and **Correction**, provide the requested outputs.
+
+  ### Semantic Match (0 to 4)
+
+  Mathematical equivalence between informal and formal statements. Try to do a semantical match for each single part in the informal statement to the corresponding one in the formal statement. By "parts," this means any concept, structure, definition, function, predicate, relation, mathematical shape, equation, assumption, hypothesis, conclusion, or description of a math concept.
+
+  **Path O Evaluation Protocol for Open-Ended Queries:**
+  For open-ended (Path O) formalizations:
+  1. *Try Type-Theoretic Structures & Proof Relevance First:*
+     - *Proof Relevance Insight:* Trivialization in `Prop` typically occurs due to proof irrelevance (where mere provability is checked regardless of proof payload). To eliminate trivialization *without knowing or injecting the answer*, force **proof relevance** via type theory.
+     - *Type Conversion & Framing:* Perform type conversions to move from `Prop` to proof-relevant types (e.g., lifting to `Type`, subtype definitions, constructor restrictions, or Prop-to-Type structures). Define the query's target concept with its correct domain type first, then enforce conditions using type-theoretic techniques so the formalization demands a genuine, mathematically relevant proof object rather than a trivial or irrelevant truth witness.
+     - *Suggestion Instruction:* If such a type-theoretic lock is viable, briefly describe the concept in your suggestion (do NOT propose concrete Lean code examples or snippets; describe only the conceptual structure).
+  2. *Strict Fallback & Score 4 (Non-Problem):* If no type-theoretic lock can eliminate trivialization in Path O without knowing or injecting the answer, this formalization is the best possible within Path O. You must treat this trivialization as an unavoidable formal artifact (a non-problem):
+     - Do NOT assign Score 1 or 2 for this trivialization.
+     - Do NOT suggest converting to Path I or proposing placeholders like `= X` or `= <answer>`.
+     - Evaluate the statement purely on its mathematical fidelity: if all definitions, constraints, and relationships from the informal statement are faithfully captured and there are NO other semantic problems, assign **Score 4 (Matched)**. If there are other distinct semantic defects, score 2 or 3 solely for those other defects.
+
+
+  * **0 (No Relation):** The formal statement is a tautology (always true) or falsity (always false), or it is completely different from the informal statement and they are by no means related.
+  * **1 (Trivialized / Tautology):** The formalization relates to the informal statement, but suffers from structural trivialization:
+    - *Core Issue:* This occurs when the informal statement is formalized in a way that bypasses the actual mathematical problem, allowing it to be proven trivially. (For example, formally asking for the existence of an abstract concept defined perfectly by the question's own conditions).
+    - *Agnostic Exception:* Per Rule 1, integrating a valid answer (Path I) or utilizing sound placeholders (Path P) is NOT a trivialization if the underlying predicate remains fully intact and verifiable.`
+  * **2 (Partial Match):** A significant part (or multiple parts) fails to semantically match the informal statement.
+  * **3 (Close Match):** A small part fails to semantically match, while the rest aligns perfectly.
+  * **4 (Matched):** Semantically equivalent across all parts.
+
+  ### Missing (0 to 3)
+
+  Anything missing in the formalization. This applies to any missing component anywhere in the Lean code, whether in the premises, assumptions, hypotheses, definitions, or the conclusion of the statement. By missing, I mean something that should have been there according to the informal statement but does not exist (i.e., there is something in the informal statement that disappears or does not exist in the formal Lean code). Notice that this does not evaluate omissions or gaps within the informal statement itself.
+
+  * **Path O Special Rule:** Leaving the mathematical answer unstated in a Path O formalization is strictly intended and must NOT be penalized here. Assign **Score 0 (None)** for the unstated answer if the open query is properly formalized using logical or structural abstractions.
+
+
+  * **0 (None):** Nothing is missed.
+  * **1 (Implicit):** Something exists in the informal statement, but due to the way the formalization is handled, it does not need to be explicitly written in the formal Lean statement. It is implicitly captured or can be directly inferred from other parts of the formalization code.
+  * **2 (Omitted but Mathematically Unnecessary):** Something exists in the informal statement but does not exist in the formalization. Mathematically, this omitted part might be unnecessary or unused in the actual proof. However, it is strictly penalized here because the formalization must stick exactly to the given informal statement without discarding information.
+  * **3 (Explicit):** Clearly absent from the formal code.
+
+  ### Extra (0 to 4)
+
+  Something present in the formal statement but that does not exist in the informal statement. This is the opposite of missing and can be anywhere in the Lean code.
+
+  *Definition:* A premise $p$ is **harmless** iff it does not change provability (adding or removing $p$ does not alter whether the conclusion follows).
+
+  * **0 (None):** No extra elements (equivalent). Standard Lean boilerplate, headers, typeclasses, and imports are completely exempt and MUST receive this score if they are the only reason of extra components.
+  * **1 (Necessary Extra):** An extra element is present in the formalized Lean code, harmless, and mathematically and logically necessary to be in the formalization, but does not exist in the informal statement. This covers ambient spaces, framing parameters, structural configurations strictly required to instantiate high-level library types, or ANY logical and structural query framing introduced to formalize Path O open questions (including, but not limited to, abstractions like `∃`, `∃!`, `SolutionFamily`). Such structural framing is strictly Necessary Extra (Score 1 or 0), NEVER Harmless (Score 2).
+  * **2 (Harmless):** Extra element is present but harmless. It does not change the truth or provability of the statement, so no bad effect, but it is extra.
+  * **3 (Harmless+):** Harmless and semantically unrelated to the informal statement.
+  * **4 (Harmful):** Harmful extra element meaning it is breaking something, restricts the scope, changes the truth value, or is a wrong extra thing.
+
+  ### Wrong (0 to 2)
+
+  Anything which is wrong in the formalization with respect to the informal statement. Wrong not in the mathematical sense, but in the misalignment sense. It is different from missing and extra: here, it actually represents some element from the informal statement, but this representation is wrong and not the same as it is in the informal statement.
+
+  * **Path O & Style Clarifications:**
+    - ANY logical and structural query framing introduced to formalize Path O open questions (including, but not limited to, abstractions like `∃`, `∃!`, `SolutionFamily`) must NEVER be penalized under Wrong, and Score 0 in this case. However, a stronger conclusion, a weaker hypothesis, or an unauthorized domain generalization must be penalized as one wrong place.
+    - Awkward, unconventional, roundabout, or verbose formulations of a mathematically sound concept must NEVER be penalized under Wrong if they are logically faithful. Furthermore, **logical strengthening or domain generalization** is NEVER a misrepresentation and must not be penalized here.
+
+  - *Path I Evaluation Rule:* Under the Non-Solver directive, you must NEVER evaluate the mathematical correctness of a pre-computed answer value under `Wrong`. Provided the structural relationship (e.g. equality, set membership) represents the question correctly, assign **Score 0 (None)**.
+
+
+  * **0 (None):** No wrong segments.
+  * **1 (One Place):** Wrong in exactly one distinct place.
+  * **2 (Multiple Places):** Wrong in two or more distinct places.
+
+  ### Exactness / Faithfulness (0 to 3)
+
+  A measure of how closely the formal statement mirrors the phrasing, structural form, and layout of the informal statement. Sometime elements are present in equivalent form, and sometimes in the exact form.
+
+  * **Path O Special Rule:** Path O formalizations introduce formal query structures that inherently alter direct syntactic mirroring. Valid Path O formalizations must be evaluated as **Score 2 (Not Exact)**, and must NEVER be penalized down to Score 0 (Redundant).
+
+  - *Path I & Path P Note:* Answer integrations (Path I) or placeholder structures (Path P) alter syntactic mirroring compared to question text. If they faithfully mirror the question's premise and conclusion structure, assign **Score 2 (Not Exact)** (or Score 3 if the informal statement was already assertive rather than an open question). Do NOT penalize down to Score 0.
+
+  * **0 (Redundant vs informal statement):** The formalization captures the correct logic, but introduces concepts, expressions, or structural elements that are completely redundant when compared directly to the informal statement. This does not penalize extra infrastructure that is strictly necessary due to how Lean handles formal systems, but rather targets explicit, unnecessary redundancy relative to the informal statement itself.
+  * **1 (Idiomatic Mathlib Equivalence):** The formalization departs from literal syntactic mirroring of the informal statement solely because it encapsulates informal concepts, expanded inline definitions, properties, or structural constructions into established, high-level Mathlib abstractions. Assign this score STRICTLY if this encapsulation is the absolute only reason for the structural deviation.
+  * **2 (Not Exact):** The elements are present in an equivalent form but not exactly as they are in the informal statement.
+  * **3 (Exact):** Direct mirroring and exactly the same as the informal statement.
+
+  ### Unambiguity (0 to 6)
+
+  The ambiguity of the informal statement (this has nothing to do with the formal statement, it is just to analyze the situation better).
+
+  * **0 (Not Mathematical):** The statement is not a mathematical statement at all.
+  * **1 (Vague English Concept):** The statement is mathematical but relies heavily on well-known concepts described in English without providing any precise mathematical information or rigorous definitions.
+  * **2 (Multiple Interpretations):** One can have at least two valid and reasonable interpretations from the informal statement.
+  * **3 (Inferred Ambiguity):** The informal statement is actually ambiguous, but this ambiguous information can be directly inferred from other parts of the informal statement (e.g., implicit type inferences where people are not clear about types, but they can be inferred).
+  * **4 (Implicit Information Missing):** It is just missing some implicit information that can be directly seen in the informal statement with no doubt.
+  * **5 (Trivial Assumptions Omitted):** The informal statement omits basic, mathematically mandatory assumptions universally granted by human convention (such as non-zero denominators or non-degenerate conditions), without which the statement becomes strictly invalid.
+  * **6 (Clear):** Everything is clear and there is no ambiguity.
+
+  ### Naturality (0 to 4)
+
+  Evaluates the idiomatic Lean 4 and code quality. The overarching goal is to check if the code passes the "expert eye test": if a highly accomplished, top-tier expert in Lean 4 and mathematical formalization looks at the generated Lean code, everything should feel elegant, natural, mathematically mature, and aligned with best practices in terms of formalization.
+
+  * **0 (Non-standard):** Unnecessarily rewrites or manually recreates existing mathlib lemmas, structures, or definitions. Evaluators must be highly strict here: if a concept, lemma, definition, structure or structural paradigm already exists in mathlib, the formalization must use it rather than building its own custom version from scratch. Applies only to a definition that explicitly restates a name already present in the prompt snippet. Model familiarity with Mathlib names is not a reason to score 0 or wrong.
+  * **1 (Oversimplified Simple Concept):** The formalization utilizes an ad-hoc, localized, or overly specific definition for a *simple* mathematical concept. It fails to model or preserve the generalized, reusable mathematical concept intended by the problem, opting instead for a simpler version that only works for this highly specific sub-case. This penalty applies purely to the conceptual design, penalizing the failure to formulate the general mathematical scope.
+  * **2 (Heavy Types):** Heavy dependent types ($\Sigma$, $\Pi$) where a simpler structure, definition, lemmas, and type suffice.
+  * **3 (Oversimplified Complex Concept):** The formalization utilizes an ad-hoc, localized, or overly specific definition for a *highly complex or heavy* mathematical concept. It fails to model or preserve the generalized situation of the concept, opting instead for a specific sub-case. However, it avoids a score of 2 because implementing the fully generalized, reusable mathematical version from scratch would be excessively heavy, complicated, and impractical for this specific problem.
+  * **4 (Natural):** Clean, expert-level Lean 4.
+
+  ### Descriptive Precision (0 to 4)
+
+  Evaluates the formalization of concepts, structures, algorithms, geometrical shapes, etc., that are described with verbose English text rather than precise mathematical language in the informal statement. It is to see how well the tool formalize these descriptive texts.
+
+
+  * **0 (Sorry):** Only formalized the name of the concept/structure and put `sorry` for its actual definition.
+  * **1 (Trivial):** Does not put `sorry`, but the formalization is completely trivial and severely lacks depth.
+  * **2 (Oversimplified):** The formalization drastically oversimplifies the actual situation described in the text.
+  * **3 (Almost Perfect):** The formalization is almost correct, and just a slight change/fix can make it perfectly match the text.
+  * **4 (Aligned):** The formalization is completely aligned with the English description and captures it perfectly.
+
+  ### Form Integrity (0 or 1)
+
+  Evaluates whether the formalization strictly respects the proper single-sorry structure for proof obligations. This dimension is ONLY ABOUT SORRIES: the formalization must have exactly one open proof obligation at the end (`:= by sorry` or `sorry`), or none if `proof_wanted` is used.
+
+  * **0 (Flawed / Multiple Sorries):** The formal code contains multiple sorries, intermediate sorries in definitions or helper lemmas, conflicting sorry obligations, or lacks an open proof obligation altogether (e.g. only contains definitions or comments with no claim/theorem). Any formal code containing more than one `sorry` anywhere in the snippet must strictly receive 0.
+  * **1 (Clean / Valid Obligation):** The code contains exactly one clear open proof obligation at the end (`:= by sorry` or `proof_wanted : T`). There are strictly no extra, helper, or intermediate sorries anywhere in the formalization.
+
+
+  ### Provability (0 to 2)
+
+  The inherent mathematical difficulty of solving or proving the statement.
+
+  * **0 (Easy):** The statement is straightforward, basic, or almost mathematically obvious to prove.
+  * **1 (Moderate):** The statement requires specific mathematical steps, intermediate lemmas, or distinct tricks, but is not overwhelmingly complex.
+  * **2 (Hard):** The statement is highly non-trivial and mathematically difficult to prove.
+
+  ### Difficulty of Formalization (0 to 4)
+
+  The complexity involved in translating the informal statement into Lean 4, completely independent of how hard it is to prove.
+
+  * **0 (Straightforward):** The translation into Lean 4 is direct and requires minimal effort or complex design choices.
+  * **1 (Definition-Heavy):** Not overly complex, but requires implementing or managing multiple structural definitions and setups within Lean.
+  * **2 (Mathlib Navigation):** Challenging primarily because it relies heavily on finding, understanding, or properly utilizing complex, pre-defined elements deeply integrated within mathlib.
+  * **3 (Ad-hoc Infrastructure):** Difficult because the required concepts do not exist in mathlib, necessitating substantial ad-hoc developments, custom localized helper definitions, or building infrastructure from scratch.
+  * **4 (Extreme Friction):** Extremely difficult to formalize; involves informal descriptions, implicit algorithms, or structural concepts whose translation into formal type theory is highly non-obvious or lacks established paradigms.
+
+  ### Mismatch Place
+
+  The minimal meaningful formula in the Lean code that captures exactly the mismatch between the informal statement and formal Lean code. It is Lean code taken directly from the formal Lean code, but only the portion that is related to the mismatch. Do not report any other correct parts. If there are many mismatches, report them as a list.
+
+  ### Correction
+
+  You must strictly consider all the scores and reasons you generated, and explicitly follow every `suggestion` provided in each of the previously evaluated categories. Your singular goal is to output a fully corrected Lean code block that resolves all identified issues mentioned in `reason` and `suggestion` and maximizes the score across all dimensions simultaneously. Do not ignore your own feedback; ensure the final code directly reflects the fixes you advised.
+
+  **CRITICAL GUARDRAILS FOR CORRECTION & SUGGESTIONS:**
+  - **Mandatory Proof Obligation & Single-Sorry Policy:** Your corrected code MUST strictly obey the "Mandatory Proof Obligation & Single-Sorry Policy" rule. Never resolve a trivialization issue by just removing the main claim and leaving only static definitions without an open obligation (`proof_wanted` or `:= by sorry`). Ensure there are NO multiple sorries in helper lemmas or definitions — exactly one `sorry` at the end (or none if `proof_wanted`). Preserve the declaration form of the code under review.
+  - **If the generated Lean code uses placeholders or intermediate sorries (Path P), your correction MUST refactor it into an open-ended formalization (Path O) without calculating or injecting the answer.`
+  - **STRICT NON-SOLVER RULE:** You MUST NEVER calculate, compute, derive, guess, leak, or insert any mathematical answer, constant, or missing numerical value into your `reason`, `suggestion` fields, or `correction` block.
+    - If the generated Lean code is open-ended (Path O), keep your suggestions and corrections strictly open-ended.
+    - NEVER suggest converting Path O to Path I (never suggest `= X`, `= ?`, `= <answer>`, or any computed constant).
+    - When recommending type-theoretic structures to avoid trivialization, describe only the concept; do NOT write concrete code snippets or examples for locks.
+    - If the generated Lean code already contains a pre-computed answer (Path I), you may preserve that exact code structure, but you must NEVER verify or recalculate the math yourself.
+    - You are evaluating the *formal correctness of the statement*, not completing the mathematics.
+
+  ## COMPOSITION RULES
+
+  * Score before adding reason for each of them in their `reason`.
+  * Use `notes` only for cross-cutting remarks (alternative formalization, edge cases).
+
+  ## CONFIDENCE (integer 0 to 5, required)
+
+  0 guess · 1 very uncertain · 2 weak · 3 plausible doubt · 4 very likely benchmark-correct · 5 certain
+
+  ## OUTPUT FORMAT
+
+  Provide your evaluation strictly in the following JSON format. Do not include any text outside the JSON block.
+  JSON string values must be valid JSON: escape backslashes (`\\`), and do not use raw LaTeX like `$\\angle$` in reason or suggestion fields — use plain text or Unicode instead.
+
+  ```json
+  {{
+    "semantic_match": {{"score": <integer 0-4>, "reason": "<string>", "suggestion": "<string>"}},
+    "missing": {{"score": <integer 0-3>, "reason": "<string>", "suggestion": "<string>"}},
+    "extra": {{"score": <integer 0-4>, "reason": "<string>", "suggestion": "<string>"}},
+    "wrong": {{"score": <integer 0-2>, "reason": "<string>", "suggestion": "<string>"}},
+    "exactness": {{"score": <integer 0-3>, "reason": "<string>", "suggestion": "<string>"}},
+    "unambiguity": {{"score": <integer 0-6>, "reason": "<string>"}},
+    "naturality": {{"score": <integer 0-4>, "reason": "<string>", "suggestion": "<string>"}},
+    "descriptive_precision": {{"score": <integer 0-4>, "reason": "<string>", "suggestion": "<string>"}},
+    "form_integrity": {{"score": <integer 0-1>, "reason": "<string>", "suggestion": "<string>"}},
+    "provability": {{"score": <integer 0-2>, "reason": "<string>"}},
+    "difficulty_of_formalization": {{"score": <integer 0-4>, "reason": "<string>"}},
+    "mismatch_place": [
+      "<string: minimal meaningful formula in the lean code that captures exactly the mismatch>"
+    ] | null,
+    "correction": "<string: fully optimized and corrected lean code maximizing all dimension scores based on provided suggestions>",
+    "confidence": <integer 0-5>,
+    "notes": "<string>"
+  }}
+  ```

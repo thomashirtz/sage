@@ -1,0 +1,9 @@
+instantiate:
+  _target_: sage.agents.LLMAgent
+  llm: ${llm.formalizer.instantiate}
+  prompts: ${agents.statement_formalizer.prompts}
+  target_field: formal_statement
+  source: code
+  metadata_key: statement_formalizer
+  skip: false
+  experiment_seed: ${experiment.seed}

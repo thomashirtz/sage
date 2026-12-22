@@ -1,0 +1,25 @@
+# @package _global_
+# Post-hoc blind position-swapped A/B semantic pairwise comparison.
+
+defaults:
+  - /llm@llm.judge: q36_27b
+  - /agents@agents.pairwise_judge: pairwise_judge
+  - /prompts@agents.pairwise_judge.prompts: eval_pairwise_semantic
+  - /fragments/hydra_clean
+  - _self_
+
+experiment:
+  seed: 42
+
+runtime:
+  priority: 0
+
+eval:
+  mode: pairwise
+  run_a: ???
+  run_b: ???
+  output_dir: null
+  limit: 0
+  num_workers: 4
+  seed: 0
+  position_swap: true

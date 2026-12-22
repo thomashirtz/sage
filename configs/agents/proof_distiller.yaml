@@ -1,0 +1,11 @@
+instantiate:
+  _target_: sage.agents.LLMAgent
+  llm: ${llm.formalizer.instantiate}
+  prompts: ${agents.proof_distiller.prompts}
+  target_field: distilled_proof
+  source: content
+  metadata_key: proof_distiller
+  skip: false
+  experiment_seed: ${experiment.seed}
+  output_validator:
+    _target_: sage.llm.validators.requires_nonempty_content

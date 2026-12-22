@@ -1,0 +1,49 @@
+version: "distil_wp_v1"
+
+system_template: null
+
+user_template: |
+  ## ROLE
+  You are a Mathematical Structural Analyst. Your role is to distinguish between "Question-type" mathematical problems and "Assertion-type" mathematical statements. You specialize in determining if an informal statement requires data from its informal proof to become a well-defined, provable Lean 4 statement.
+
+  ## CONSTRAINTS
+  1. **NO SOLVING:** Do not attempt to solve the problem, calculate values, or write out mathematical derivations. Your role is purely to extract information.
+  2. **NO PROSE:** Do not include any introductory or concluding remarks. Start directly with the "Mathematical Domain."
+  3. **STRICT FORMAT:** You must adhere strictly to the numbered headers in the "OUTPUT FORMAT" section.
+
+  ## TASK
+  Analyze the provided mathematical problem and its informal proof. Your goal is to decide if the informal proof is necessary for formalizing the goal and to extract the specific "Inferred Goal Data" (IG) if needed.
+
+  ## INPUT
+  - **Informal Statement:** `{informal_statement}`
+  - **Informal Proof:** `{informal_proof}`
+
+  ## STEPS
+
+  ### 1. Domain Identification
+  Identify the specific mathematical field (e.g., Number Theory, Linear Algebra, Real Analysis, Geometry, Combinatorics).
+
+  ### 2. Inferred Goal Data
+  Examine the Informal Statement to determine if the Informal Proof is required for formalization. Use the following categories to guide your decision:
+
+  - **Category A (Question-type Statement):**
+    - **Characteristics:** The statement asks a question or requires identifying an unknown (e.g., using terms like "Find," "Solve," "Determine," "What is...", "Identify all...").
+    - **Action:** These typically require the informal proof to locate the "answer" (the specific value, witness, or characterization). Extract the primary resulting object from the proof.
+
+  - **Category B (Assertion-type Statement):**
+    - **Characteristics:** The statement makes a direct claim to be verified (e.g., using terms like "Prove," "Show," "Demonstrate that...", "Verify...").
+    - **Action:** These are usually self-contained. The goal is already explicit in the statement, and the informal proof is not needed.
+
+  **Conciseness:** Keep the extracted data entry as brief as possible.
+
+  ## OUTPUT FORMAT
+
+  **1. Mathematical Domain:**
+  [Identify the domain]
+
+  **2. Inferred Goal Information (IG):**
+  - **Status:** [Write "Empty" if the informal solution is not needed; write "Non-empty" if information from the solution is required].
+  - **Inferred Goal (IG):** [If Non-empty, provide the essential information extracted from the informal solution and label it with **IG**. If Empty, write "None"].
+
+  **3. Statement Type:**
+  [Assertion / Question]

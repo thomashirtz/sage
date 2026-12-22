@@ -1,0 +1,19 @@
+# @package _global_
+# Ablation: Monolithic + dual-signal semantic correction loop (Answer-Aware, T=5).
+
+defaults:
+  - /ablation_monolithic_wp
+  - _self_
+
+experiment:
+  name: ablation-monolithic-dual-wp-${llm.formalizer.abbreviation}
+
+runtime:
+  statement_correction_loop:
+    enabled: true
+    max_rounds: 5
+    include_semantic_review: true
+    input_correction_in_corrector: true
+    rater_correction_verify:
+      enabled: true
+      accept: true

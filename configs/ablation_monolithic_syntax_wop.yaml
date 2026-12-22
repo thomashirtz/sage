@@ -1,0 +1,10 @@
+# @package _global_
+# Ablation: Monolithic + compiler-only syntax correction loop (Answer-Agnostic, T=5).
+
+defaults:
+  - /ablation_monolithic_syntax_wp
+  - override /prompts@agents.statement_formalizer.prompts: formalize_monolithic_wop_v2
+  - _self_
+
+experiment:
+  name: ablation-monolithic-syntax-wop-${llm.formalizer.abbreviation}

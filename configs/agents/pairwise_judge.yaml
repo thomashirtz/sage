@@ -1,0 +1,9 @@
+instantiate:
+  _target_: sage.agents.PairwiseJudgeAgent
+  llm: ${llm.judge.instantiate}
+  prompts: ${agents.pairwise_judge.prompts}
+  metadata_key: pairwise_judge
+  experiment_seed: ${experiment.seed}
+  output_validator:
+    _target_: sage.llm.validators.requires_json_keys
+    keys: [reason, preference]

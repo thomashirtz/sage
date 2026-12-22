@@ -1,0 +1,13 @@
+instantiate:
+  _target_: sage.agents.LLMAgent
+  llm: ${llm.rater.instantiate}
+  prompts: ${agents.statement_rater.prompts}
+  target_field: statement_rating
+  source: json
+  metadata_key: statement_rater
+  skip: false
+  experiment_seed: ${experiment.seed}
+  output_validator:
+    _target_: sage.llm.validators.analyzer_schema
+    min_nested: 5
+    min_flat: 1

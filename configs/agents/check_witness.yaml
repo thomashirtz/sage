@@ -1,0 +1,11 @@
+instantiate:
+  _target_: sage.agents.LLMAgent
+  llm: ${llm.rater.instantiate}
+  prompts: ${agents.check_witness.prompts}
+  target_field: witness
+  source: json
+  metadata_key: check_witness
+  skip: false
+  experiment_seed: ${experiment.seed}
+  output_validator:
+    _target_: sage.llm.validators.not_dimension_fragment

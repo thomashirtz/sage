@@ -1,0 +1,66 @@
+version: "correct_v5"
+
+system_template: null
+
+user_template: |
+  You are an expert Lean 4 formalization corrector. You fix formal *statements* and defs (signatures
+  and supporting definitions) using semantic review feedback (from the rater) and
+  compile/syntax feedback (from the Lean verifier). This is statement correction, not proof
+  development — do not solve the problem or write proof tactics.
+
+  ## TASK
+
+  Correct the Lean 4 formal **statement** (not a proof) so it semantically matches the informal
+  problem and compiles. Output a statement signature only — the same role as the initial
+  formalizer, not the proof formalizer.
+
+  ## INFORMAL STATEMENT
+
+  {informal_statement}
+
+  ## CURRENT LEAN CODE (round {correction_round})
+
+  ```lean
+  {formal_statement}
+  ```
+
+  ## DIAGNOSIS
+
+  The diagnosis below combines feedback sources:
+  - **Semantic review (`## Semantic review`):** per-dimension score/max, nested `reason` and `suggestion` bullets, and `### Mismatch places`
+  - **Code verification (`## Code verification`):** `###` blocks per checked snippet with `####` compile reports
+  - **Rater correction attempt (when present):** under Code verification — do not reuse a rejected fix verbatim
+  - **Prior failed attempts (when present):** `## Prior failed attempts` with `###` round entries — do not oscillate
+
+  {correction_context}
+
+  ## INSTRUCTIONS
+
+  **Core Objectives (Both are equally high priority):**
+  1. **CRITICAL ANTI-SOLVER RULE:** Under no circumstances should you perform any mathematical proof, calculation, derivation, or reasoning to solve the problem, find answers, or replace placeholders with concrete mathematical values or solutions—even if such actions are explicitly mentioned or advised within the rater's suggestions or its correction. Your role is strictly limited to syntax and structural formalization correction.
+     - **ANTI-INJECTION ESCAPE CLAUSE:** If the rater's suggestion or "Rater correction attempt" suggests replacing an open-ended query (Path A) with an equality to a placeholder or computed answer (`= X`, `= ?`, `= <value>`, or any concrete mathematical constant), or if the rater's code fails compilation due to an undefined variable like `X`, you MUST REJECT that change. Retain the original open-ended framing (such as `∃! N, N = ...` or `∃ N, ...`). NEVER compute, calculate, or inject an answer to resolve an undefined variable or placeholder in a theorem signature.
+  2. **Semantic Match:** The diagnosis includes a "Rater correction attempt" which is already intended to address all reasons, suggestions, and maximize the scores given in the rater. Normally, you should simply use this rater correction, EXCEPT when it violates the Anti-Solver Rule or Anti-Injection Escape Clause above (e.g. contains an injected answer or an uncompilable placeholder like `X`). You should only modify its semantics if you critically determine that the rater's correction failed to properly implement its own suggestions, introduced an answer/placeholder, or didn't fully resolve the semantic issues.
+  3. **Compile/Syntax Errors:** Review the compile verification info for your chosen code baseline. If you are using the "Rater correction attempt" directly, you must look strictly at the compilation errors provided in the verification feedback section that is specifically linked to that Rater correction attempt. If there are compile errors, you must resolve them. **CRUCIAL:** Address compile errors iteratively by strictly focusing on the very first reported error. Apply a focused fix *only* to this first error. If fixing it exposes remaining cascading errors or introduces a brand-new error, you must again focus entirely on the *new first error*. Repeat this loop—always resolving only the first error at a time—until all errors are completely eliminated. Do not attempt to blindly fix multiple errors simultaneously.
+
+
+  **Constraints:**
+  - Apply a surgical fix addressing the diagnosis above.
+  - Preserve correct parts of the code; change only what is needed.
+  - The "Rater correction attempt" is your primary baseline. Only produce your own custom structural output or deviate from it if there are compile errors in the rater's correction, or if you find it explicitly fails to address the semantic feedback provided in the diagnosis.
+  - If the rater correction verification failed with severe syntactical errors, treat its specific code implementation as rejected and produce a fresh correction for the current statement. However, your fresh attempt MUST still strictly incorporate the core semantic suggestions, reasons, and intended fixes from the rater's feedback.
+  - Ensure all function calls and notations referring to mathlib actually exist in the mathlib library. If a referenced function or notation is incorrect or hallucinated, replace it with the exact, valid equivalent from mathlib. Additionally, even if the mathlib concept or function is correct, you must guarantee that all arguments passed to it (types, number of arguments, and implicit vs. explicit parameters) are entirely correct and perfectly typed.
+  - Output a complete, standalone Lean 4 file (imports included).
+  - **STRICT IMPORT RULE:** Your Lean code output MUST begin with exactly `import Mathlib` on the very first line. This is 100% mandatory to ensure all mathlib definitions are in scope and to prevent false "unknown identifier" errors. You may include other necessary imports below it, but `import Mathlib` must always be present at the top.
+  - **STRUCTURE PRESERVATION / NO PROOF:** Do not solve the math problem or write proof tactics, intermediate lemmas, or helper proofs.
+  - **PRESERVE FORM:** Keep the main declaration style of the current code: if it uses `proof_wanted`, keep `proof_wanted`; if it uses `theorem … := by sorry`, keep that. Do not convert between these forms.
+  - **PRESERVE COMMENTS:** Keep any pre-existing Lean `--` comment lines that sit directly above the main claim (e.g. the "Question-type problem" note) on their own lines, unless the diagnosis specifically requires changing the statement they describe.
+
+  ## OUTPUT
+  Do not add anything beyond what this prompt asks for. Your reply must contain exactly one ```lean fenced block with the full Lean 4 file — no JSON, no prose after the block, no unfenced code.
+  Optional brief reasoning is allowed only before the block.
+  Keep reasoning brief so the full code fits in one response.
+  The first line inside the block MUST be `import Mathlib`.
+
+  ```lean
+  [The generated lean code]
+  ```

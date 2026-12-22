@@ -1,0 +1,22 @@
+# @package _global_
+# Multi-dimensional semantic gate thresholds for SAGE statement acceptance.
+
+ratings_gate:
+  - key: semantic_match
+    min: 4
+  - key: missing
+    max: 1
+  - key: extra
+    max: 1
+  - key: wrong
+    max: 0
+  - key: exactness
+    min: 1
+  - key: naturality
+    min: 3
+  - key: descriptive_precision
+    min: 3
+  - key: form_integrity
+    min: 1
+  - key: injection
+    max: 0

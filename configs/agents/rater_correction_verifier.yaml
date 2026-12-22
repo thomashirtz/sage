@@ -1,0 +1,10 @@
+instantiate:
+  _target_: sage.agents.LeanVerifier
+  project_path: ${oc.env:SAGE_VERIFY_DIR,null}
+  lake_cmd: lake
+  timeout: 180
+  save_raw_log: false
+  require_declaration: true
+  target_field: rater_correction
+  trace_key: rater_correction_verifier
+  verification_map_key: rater_correction

@@ -1,0 +1,18 @@
+instantiate:
+  _target_: sage.llm.LLM
+  base_url: ${oc.env:SAGE_API_BASE,http://localhost:8000/v1}
+  api_key: ${oc.env:SAGE_API_KEY,token-ignored}
+  model: "q36_27b"
+  temperature: 0.6
+  max_retries: 2
+  priority: ${oc.select:runtime.priority,0}
+  context_window_limit: 32768
+  max_tokens: 16384
+  reserved_output_tokens: 4096
+  stream: true
+  max_total_seconds: 1200
+  thought_required: true
+  hf_model_id: "Qwen/Qwen3.6-27B-FP8"
+
+abbreviation: q36_27b
+full_name: "Qwen/Qwen3.6-27B-FP8"
